@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phucsisme × ViHạnh — Tập 01: Một Tháng</title>
+  <meta name="description" content="Kỷ niệm 1 tháng của Phucsisme và ViHạnh" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,600;0,800;1,500&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body class="locked">
+
+  <!-- ====== OPENING / STUDIO INTRO ====== -->
+  <div id="intro">
+    <div class="intro-inner">
+      <div class="studio-logo">
+        <span class="studio-mark">H<i>♥</i>P</span>
+        <span class="studio-name">HẠNH PHÚC STUDIO</span>
+        <span class="studio-sub">trình chiếu</span>
+      </div>
+      <button id="startBtn" class="start-btn">
+        <span class="play-ico">▶</span>
+        <span>Bắt đầu tập phim</span>
+      </button>
+      <p class="intro-hint">Bật âm thanh để trải nghiệm trọn vẹn 🎧</p>
+    </div>
+  </div>
+
+  <!-- ====== CINEMA OVERLAYS ====== -->
+  <div class="letterbox top"></div>
+  <div class="letterbox bottom"></div>
+  <div class="grain"></div>
+  <div class="vignette"></div>
+
+  <!-- HUD -->
+  <header class="hud">
+    <div class="hud-left">
+      <span class="rec"></span>
+      <span class="hud-title">S01 · E01</span>
+    </div>
+    <nav class="hud-nav">
+      <a href="#hero">Mở đầu</a>
+      <a href="#cast">Nhân vật</a>
+      <a href="#chapters">Các cảnh</a>
+      <a href="#counter">Thời gian</a>
+      <a href="#letter">Lá thư</a>
+      <a href="#credits">Credits</a>
+    </nav>
+    <button id="musicBtn" class="music-btn" aria-label="Nhạc nền">
+      <span class="bars"><i></i><i></i><i></i><i></i></span>
+    </button>
+  </header>
+  <div class="progress"><span id="progressBar"></span></div>
+
+  <!-- 3D canvas background -->
+  <canvas id="stage"></canvas>
+  <!-- 3D characters renderer -->
+  <canvas id="chars"></canvas>
+
+  <main>
+    <!-- ====== HERO ====== -->
+    <section id="hero" class="scene hero">
+      <div class="hero-content">
+        <p class="eyebrow reveal">Một bộ phim tình cảm · Mùa 1</p>
+        <h1 class="hero-title reveal">
+          <span class="name">Phucsisme</span>
+          <span class="x">×</span>
+          <span class="name">ViHạnh</span>
+        </h1>
+        <div class="episode reveal">
+          <span class="ep-num">TẬP 01</span>
+          <span class="ep-line"></span>
+          <span class="ep-name">Một Tháng Bên Nhau</span>
+        </div>
+        <p class="tagline reveal">“Có những câu chuyện bắt đầu thật nhẹ nhàng — rồi trở thành cả thế giới.”</p>
+        <div class="meta reveal">
+          <span class="badge">4K HDR</span>
+          <span class="badge">♥ 100%</span>
+          <span id="startDateLabel">24.11.2026 — 26.12.2026</span>
+        </div>
+      </div>
+      <a href="#cast" class="scroll-cue"><span></span>Cuộn xuống</a>
+    </section>
+
+    <!-- ====== CAST ====== -->
+    <section id="cast" class="scene cast">
+      <div class="section-head reveal">
+        <span class="kicker">Dàn diễn viên chính</span>
+        <h2>Hai nhân vật chính</h2>
+      </div>
+      <div class="cast-layout">
+        <div class="cast-card left reveal">
+          <span class="role">Nam chính · 3D</span>
+          <h3>Phucsisme</h3>
+          <ul>
+            <li><b>Tạo hình</b> Sơ mi trắng lịch lãm · Tóc ngôi 6/4</li>
+            <li><b>Kỹ năng</b> Làm ViHạnh cười mỗi ngày</li>
+            <li><b>Điểm yếu</b> Nụ cười của ViHạnh</li>
+          </ul>
+        </div>
+
+        <div class="cast-center">
+          <div class="cast-stage reveal" data-scene="cast">
+            <div class="cast-fallback">👦🏻💕👧🏻</div>
+          </div>
+          <div class="cast-controls">
+            <button type="button" class="pose-btn active" data-pose="auto"
+              onclick="window.setCastPose && setCastPose('auto')">✨ Tự động</button>
+            <button type="button" class="pose-btn" data-pose="hold"
+              onclick="window.setCastPose && setCastPose('hold')">💑 Nắm tay</button>
+            <button type="button" class="pose-btn" data-pose="heart"
+              onclick="window.setCastPose && setCastPose('heart')">💖 Bắn tim</button>
+            <button type="button" class="pose-btn" data-pose="dance"
+              onclick="window.setCastPose && setCastPose('dance')">💃 Khiêu vũ</button>
+          </div>
+          <p class="drag-hint">⟲ Kéo ngang sân khấu để xoay 360° · Bấm nút để đổi động tác</p>
+        </div>
+
+        <div class="cast-card right reveal">
+          <span class="role">Nữ chính · 3D</span>
+          <h3>ViHạnh</h3>
+          <ul>
+            <li><b>Tạo hình</b> Đầm trễ vai kẻ sọc · Nơ voan trắng</li>
+            <li><b>Kỹ năng</b> Khiến tim ai đó loạn nhịp</li>
+            <li><b>Điểm yếu</b> Trà sữa &amp; Phucsisme</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== CHAPTERS ====== -->
+    <section id="chapters" class="scene chapters">
+      <div class="section-head reveal">
+        <span class="kicker">Danh sách cảnh</span>
+        <h2>Những khoảnh khắc</h2>
+      </div>
+
+      <div class="chapter-list" id="chapterList"><!-- rendered by JS --></div>
+    </section>
+
+    <!-- ====== FILM STRIP ====== -->
+    <section class="scene strip-scene">
+      <div class="section-head reveal">
+        <span class="kicker">Hậu trường</span>
+        <h2>Cuộn phim kỷ niệm</h2>
+      </div>
+      <div class="filmstrip">
+        <div class="filmstrip-track" id="filmTrack"><!-- rendered by JS --></div>
+      </div>
+    </section>
+
+    <!-- ====== COUNTER ====== -->
+    <section id="counter" class="scene counter">
+      <div class="section-head reveal">
+        <span class="kicker">Thời lượng phát sóng</span>
+        <h2>Chúng mình đã bên nhau</h2>
+      </div>
+      <div class="stats">
+        <div class="stat reveal"><b id="cDays">0</b><span>Ngày</span></div>
+        <div class="stat reveal"><b id="cHours">0</b><span>Giờ</span></div>
+        <div class="stat reveal"><b id="cMins">0</b><span>Phút</span></div>
+        <div class="stat reveal"><b id="cSecs">0</b><span>Giây</span></div>
+      </div>
+      <p class="sub reveal">…và vẫn đang tiếp tục được ghi hình mỗi giây 🎬</p>
+    </section>
+
+    <!-- ====== LETTER ====== -->
+    <section id="letter" class="scene letter-scene">
+      <div class="letter-wrap reveal">
+        <div class="envelope" id="envelope">
+          <div class="env-flap"></div>
+          <div class="env-body"></div>
+          <div class="env-seal">♥</div>
+        </div>
+        <article class="letter" id="letterPaper">
+          <h3>Gửi em bé của anh,</h3>
+          <p id="letterText"></p>
+          <p class="sign">— Phucsisme</p>
+        </article>
+        <p class="tap-hint" id="tapHint">Chạm vào phong thư để mở</p>
+      </div>
+    </section>
+
+    <!-- ====== NEXT EPISODE ====== -->
+    <section class="scene next">
+      <div class="next-card reveal tilt">
+        <span class="kicker">Tập tiếp theo</span>
+        <h2>TẬP 02 · <em>Hai Tháng</em></h2>
+        <p>Công chiếu sau</p>
+        <div class="countdown">
+          <div><b id="nD">00</b><span>ngày</span></div>
+          <div><b id="nH">00</b><span>giờ</span></div>
+          <div><b id="nM">00</b><span>phút</span></div>
+          <div><b id="nS">00</b><span>giây</span></div>
+        </div>
+        <button class="heart-btn" id="heartBtn">♥ Thả tim cho tập sau</button>
+      </div>
+    </section>
+
+    <!-- ====== CREDITS ====== -->
+    <section id="credits" class="scene credits">
+      <div class="credits-roll">
+        <p class="c-big">PHUCSISME × VIHẠNH</p>
+        <p class="c-role">Diễn viên chính</p>
+        <p class="c-name">Phucsisme</p>
+        <p class="c-name">ViHạnh</p>
+        <p class="c-role">Đạo diễn</p>
+        <p class="c-name">Định Mệnh</p>
+        <p class="c-role">Biên kịch</p>
+        <p class="c-name">Những tin nhắn lúc nửa đêm</p>
+        <p class="c-role">Quay phim</p>
+        <p class="c-name">Ánh mắt của nhau</p>
+        <p class="c-role">Âm nhạc</p>
+        <p class="c-name">Tiếng cười của em</p>
+        <p class="c-role">Diễn viên 3D</p>
+        <p class="c-name">Phucsisme &amp; ViHạnh phiên bản chibi</p>
+        <p class="c-role">Hiệu ứng đặc biệt</p>
+        <p class="c-name">Những cái nắm tay</p>
+        <p class="c-role">Nhà sản xuất</p>
+        <p class="c-name">Tình Yêu</p>
+        <p class="c-end">Hết tập 01<br /><small>To be continued…</small></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">© 2026 Hạnh Phúc Studio · Made with ♥ for ViHạnh</footer>
+
+  <script src="vendor/three.min.js"></script>
+  <script>window.THREE || document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"><\/script>')</script>
+  <script src="script.js"></script>
+  <script src="characters.js"></script>
+</body>
+
+</html>
