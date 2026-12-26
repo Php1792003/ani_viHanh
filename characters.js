@@ -2136,6 +2136,87 @@
     return g;
   }
 
+  // Vợt cầu lông 3D (cán quấn grip, thân carbon, khung bầu dục + lưới cước đan) & Quả cầu lông vũ (Cảnh 2)
+  function makeRacket(frameHex = 0x38bdf8, gripHex = 0x1e2230) {
+    const g = new T.Group();
+    // Cán cầm & nắp đáy cán
+    part(g, CYL(0.017, 0.019, 0.16), MCloth(gripHex, 0.72), [0, 0.08, 0], null, null, false);
+    part(g, CYL(0.02, 0.02, 0.016), MGloss(frameHex), [0, 0.005, 0], null, null, false);
+    // Thân vợt thanh mảnh & khớp chữ T
+    part(g, CYL(0.0055, 0.0065, 0.23), MGloss(0x2a2f40), [0, 0.27, 0], null, null, false);
+    part(g, BOX(0.024, 0.018, 0.014), MGloss(frameHex), [0, 0.385, 0], null, null, false);
+
+    // Khung mặt vợt hình bầu dục
+    part(g, TOR(0.13, 0.0105), MGloss(frameHex), [0, 0.535, 0], [0.85, 1.16, 0.85], null, false);
+
+    // Mặt lưới cước đan trong suốt vẽ bằng canvas
+    const strTex =
+      texCache.racket_str ||
+      (texCache.racket_str = canvasTex((c, s) => {
+        c.clearRect(0, 0, s, s);
+        c.strokeStyle = "rgba(255,255,255,0.72)";
+        c.lineWidth = 3;
+        const n = 9;
+        for (let i = 1; i < n; i++) {
+          const p = (i / n) * s;
+          c.beginPath();
+          c.moveTo(p, 0);
+          c.lineTo(p, s);
+          c.stroke();
+          c.beginPath();
+          c.moveTo(0, p);
+          c.lineTo(s, p);
+          c.stroke();
+        }
+      }, 128));
+    const strMesh = new T.Mesh(
+      DISC(0.125, 24),
+      new T.MeshBasicMaterial({
+        map: strTex,
+        transparent: true,
+        side: T.DoubleSide,
+        depthWrite: false,
+      })
+    );
+    strMesh.position.set(0, 0.535, 0);
+    strMesh.scale.set(0.84, 1.15, 1);
+    g.add(strMesh);
+    return g;
+  }
+
+  function makeShuttlecock() {
+    const g = new T.Group();
+    // Đế bần trắng tròn + viền đỏ đặc trưng quả cầu lông (mũi hướng về -Y để dễ xoay theo hướng bay)
+    part(g, SPH(), MCloth(0xfffaf2, 0.5), [0, -0.02, 0], [0.036, 0.038, 0.036], null, false);
+    part(g, CYL(0.035, 0.036, 0.014), MGloss(0xe63956), [0, 0.002, 0], null, null, false);
+    // Tán lông vũ trắng xoè hình nón ngược
+    const fTex =
+      texCache.shuttle_f ||
+      (texCache.shuttle_f = canvasTex((c, s) => {
+        c.fillStyle = "#ffffff";
+        c.fillRect(0, 0, s, s);
+        c.strokeStyle = "rgba(180,192,215,0.85)";
+        c.lineWidth = 4;
+        for (let i = 0; i < 16; i++) {
+          const x = (i / 16) * s;
+          c.beginPath();
+          c.moveTo(x, 0);
+          c.lineTo(x, s);
+          c.stroke();
+        }
+        c.fillStyle = "rgba(220,230,245,0.65)";
+        c.fillRect(0, s * 0.42, s, 6);
+        c.fillRect(0, s * 0.72, s, 6);
+      }, 128));
+    const skirtM = new T.MeshPhysicalMaterial({
+      map: fTex,
+      roughness: 0.45,
+      side: T.DoubleSide,
+    });
+    part(g, CYL(0.072, 0.034, 0.115, true), skirtM, [0, 0.066, 0], null, null, false);
+    return g;
+  }
+
   // Ly trà sữa kem-vàng đồng có ống hút (đúng chiếc ly Katinat ViHạnh cầm trong ảnh!)
   function makeMilkTeaCup() {
     const g = new T.Group();
@@ -2665,7 +2746,228 @@
       };
     },
 
-    /* ---------- Cảnh 2: Những tin nhắn nửa đêm ---------- */
+    /* ---------- Cảnh 2: Đánh cầu lông cùng nhau — Nảy sinh tình cảm ---------- */
+    badminton(v) {
+      const s = v.scene;
+      s.userData.key.color.setHex(0xfff7ec);
+
+      // Sân cầu lông xanh ngọc kèm vạch kẻ trắng chuẩn thể thao
+      const courtTex =
+        texCache.badm_court ||
+        (texCache.badm_court = canvasTex((c, sz) => {
+          c.fillStyle = "#1d6f56";
+          c.fillRect(0, 0, sz, sz);
+          c.strokeStyle = "rgba(255,255,255,0.86)";
+          c.lineWidth = 8;
+          c.strokeRect(24, 34, sz - 48, sz - 68);
+          c.lineWidth = 6;
+          // Đường giữa sân & vạch giao cầu
+          c.beginPath();
+          c.moveTo(sz / 2, 34);
+          c.lineTo(sz / 2, sz - 34);
+          c.moveTo(sz * 0.34, 34);
+          c.lineTo(sz * 0.34, sz - 34);
+          c.moveTo(sz * 0.66, 34);
+          c.lineTo(sz * 0.66, sz - 34);
+          c.moveTo(24, sz / 2);
+          c.lineTo(sz * 0.34, sz / 2);
+          c.moveTo(sz * 0.66, sz / 2);
+          c.lineTo(sz - 24, sz / 2);
+          c.stroke();
+        }, 512));
+      const court = new T.Mesh(
+        geo("badm_fl", () => new T.PlaneGeometry(3.45, 2.05)),
+        new T.MeshPhysicalMaterial({ map: courtTex, roughness: 0.72, metalness: 0.02 })
+      );
+      court.rotation.x = -Math.PI / 2;
+      court.position.set(0, 0.002, 0.06);
+      court.receiveShadow = true;
+      s.add(court);
+
+      // Lưới cầu lông ở giữa sân (cọc thép, băng trắng trên đỉnh, mắt lưới mờ trong suốt)
+      const net = new T.Group();
+      net.position.set(0, 0, 0.06);
+      s.add(net);
+      const postM = MGloss(0x2d3448);
+      part(net, CYL(0.018, 0.02, 1.0), postM, [0, 0.5, -0.78]);
+      part(net, CYL(0.018, 0.02, 1.0), postM, [0, 0.5, 0.78]);
+      part(net, BOX(0.026, 0.044, 1.58), MCloth(0xffffff, 0.45), [0, 0.96, 0], null, null, false);
+
+      const netTex =
+        texCache.badm_net ||
+        (texCache.badm_net = canvasTex((c, sz) => {
+          c.clearRect(0, 0, sz, sz);
+          c.strokeStyle = "rgba(255,255,255,0.48)";
+          c.lineWidth = 4;
+          for (let i = 0; i <= 16; i++) {
+            const p = (i / 16) * sz;
+            c.beginPath();
+            c.moveTo(p, 0);
+            c.lineTo(p, sz);
+            c.stroke();
+          }
+          for (let j = 0; j <= 8; j++) {
+            const p = (j / 8) * sz;
+            c.beginPath();
+            c.moveTo(0, p);
+            c.lineTo(sz, p);
+            c.stroke();
+          }
+        }, 256));
+      const netMesh = new T.Mesh(
+        geo("badm_net_pl", () => new T.PlaneGeometry(1.56, 0.52)),
+        new T.MeshBasicMaterial({
+          map: netTex,
+          transparent: true,
+          side: T.DoubleSide,
+          depthWrite: false,
+        })
+      );
+      netMesh.rotation.y = Math.PI / 2;
+      netMesh.position.set(0, 0.69, 0);
+      net.add(netMesh);
+
+      // Hai nhân vật đứng hai bên lưới cầm vợt cầu lông đôi (xanh dương & hồng pastel)
+      const [B, G] = pair(s, -0.96, 0.96, 0.85, -0.85);
+      B.root.position.z = 0.06;
+      G.root.position.z = 0.06;
+
+      const racketB = makeRacket(0x38bdf8, 0x1d2436);
+      racketB.position.set(0, -0.02, 0.04);
+      racketB.rotation.set(Math.PI * 0.44, 0, -0.1);
+      B.arms[1].hand.add(racketB);
+
+      const racketG = makeRacket(0xff6ea8, 0xfff5f9);
+      racketG.position.set(0, -0.02, 0.04);
+      racketG.rotation.set(Math.PI * 0.44, 0, 0.1);
+      G.arms[0].hand.add(racketG);
+
+      // Quả cầu lông vũ 3D bay vòng cung qua lưới
+      const shuttle = makeShuttlecock();
+      s.add(shuttle);
+
+      // Hạt sáng vệt bay cầu + hiệu ứng chạm vợt + trái tim 3D nảy nở tình cảm
+      const hitSpark = sprite(glowTex, 0.48, 0xffe082, true);
+      s.add(hitSpark);
+      const heart3d = bigHeart(0.22);
+      s.add(heart3d);
+      const miniSpark = emoji("✨", 0.28);
+      s.add(miniSpark);
+
+      // Đèn sân cầu lông ấm sáng phía trên hậu cảnh
+      const lamps = [];
+      [-1.55, 0, 1.55].forEach((lx) => {
+        const lm = sprite(glowTex, 0.95, 0xfff4d6, true);
+        lm.position.set(lx, 2.85, -1.85);
+        lm.material.opacity = 0.45;
+        s.add(lm);
+        lamps.push(lm);
+      });
+
+      v.camPos.set(0, 1.54, 6.0);
+      v.target.set(0, 1.08, 0.04);
+      v.update = (t) => {
+        rest(B, t);
+        rest(G, t + 0.9);
+
+        const c = t % 10;
+        const rallyEnd = 6.8;
+        const inRally = c < rallyEnd;
+        const sweet = win(c, 6.8, 9.7, 0.42);
+
+        if (inRally) {
+          // 4 lượt đánh cầu qua lại mượt mà (mỗi lượt 1.7s: B -> G -> B -> G)
+          const dur = 1.7;
+          const idx = Math.floor(c / dur);
+          const u = (c % dur) / dur;
+          const dir = idx % 2 === 0 ? 1 : -1; // +1: B đánh sang G, -1: G đánh sang B
+          const xStart = -0.76 * dir;
+          const xEnd = 0.76 * dir;
+          const sx = xStart + (xEnd - xStart) * u;
+          const sy = 1.24 + Math.sin(u * Math.PI) * 0.94;
+          const sz = 0.14 + Math.sin(u * Math.PI) * 0.06;
+
+          shuttle.visible = true;
+          shuttle.position.set(sx, sy, sz);
+          // Mũi đế bần luôn chúi theo tiếp tuyến đường bay vòng cung!
+          const vx = (xEnd - xStart) / dur;
+          const vy = (Math.cos(u * Math.PI) * Math.PI * 0.94) / dur;
+          shuttle.rotation.set(0, 0, Math.atan2(vy, vx) + Math.PI / 2);
+
+          // Người phát cầu bật nhảy vung vợt đầu lượt, người đón cầu chuẩn bị cuối lượt
+          const hitA = Math.exp(-Math.pow(u / 0.16, 2));
+          const prepB = Math.exp(-Math.pow((1 - u) / 0.2, 2));
+          const bSwing = dir === 1 ? hitA : prepB * 0.45;
+          const gSwing = dir === -1 ? hitA : prepB * 0.45;
+
+          B.root.position.x = -0.96 + Math.sin(t * 2.4) * 0.045;
+          G.root.position.x = 0.96 - Math.sin(t * 2.4 + 1) * 0.045;
+          B.rig.position.y = bSwing * 0.15;
+          G.rig.position.y = gSwing * 0.15;
+
+          B.arms[1].g.rotation.set(-0.78 - 1.35 * bSwing, 0, 0.16);
+          B.arms[0].g.rotation.set(-0.25, 0, -0.34 - 0.18 * bSwing);
+          G.arms[0].g.rotation.set(-0.78 - 1.35 * gSwing, 0, -0.16);
+          G.arms[1].g.rotation.set(-0.25, 0, 0.34 + 0.18 * gSwing);
+
+          // Ánh mắt cả hai dõi theo quả cầu bay trên cao
+          const lookUp = -0.26 * Math.sin(u * Math.PI);
+          B.neck.rotation.x = lookUp;
+          G.neck.rotation.x = lookUp;
+          B.neck.rotation.y = 0.28 + (sx + 1) * 0.06;
+          G.neck.rotation.y = -0.28 + (sx - 1) * 0.06;
+          if (hitA > 0.4) {
+            setHappy(B, true);
+            setHappy(G, true);
+          }
+
+          // Tia lấp lánh ngay thời điểm vợt chạm cầu
+          hitSpark.position.set(xStart, 1.32, 0.18);
+          hitSpark.material.opacity = hitA * 0.9;
+          hitSpark.scale.setScalar(0.32 + hitA * 0.34);
+        } else {
+          // Đánh xong tiến lại gần lưới, buông gọn vợt, vẫy tay & cười tít -> tình cảm nảy nở!
+          shuttle.visible = false;
+          hitSpark.material.opacity = 0;
+
+          B.root.position.x = -0.96 + 0.24 * sweet;
+          G.root.position.x = 0.96 - 0.24 * sweet;
+          B.arms[1].g.rotation.set(-1.05, 0, 0.2);
+          G.arms[0].g.rotation.set(-1.05, 0, -0.2);
+          wave(B, 0, t, sweet * 0.92);
+          wave(G, 1, t + 0.3, sweet * 0.95);
+
+          B.neck.rotation.x = 0;
+          G.neck.rotation.x = 0;
+          B.neck.rotation.y = 0.22;
+          G.neck.rotation.y = -0.22;
+          G.neck.rotation.z += 0.13 * sweet;
+          B.neck.rotation.z += -0.06 * sweet;
+
+          if (sweet > 0.3) {
+            setHappy(B, true);
+            setHappy(G, true);
+          }
+          G.rig.position.y = Math.max(0, Math.sin(t * 9.5)) * 0.055 * sweet;
+        }
+
+        // Trái tim 3D nảy nở phía trên lưới cầu lông khi cả hai nhìn nhau cười
+        const hs = backOut(sweet);
+        heart3d.position.set(0, 1.98 + hs * 0.18, 0.12);
+        heart3d.rotation.y = t * 1.7;
+        heart3d.scale.setScalar(hs);
+
+        miniSpark.position.set(0, 1.38 + sweet * 0.16, 0.2);
+        miniSpark.scale.setScalar(0.28 * backOut(sweet));
+
+        lamps.forEach((lm, i) => {
+          lm.material.opacity = 0.4 + 0.1 * Math.sin(t * 2 + i);
+        });
+        popIn(v, [B, G]);
+      };
+    },
+
+    /* ---------- Cảnh 3: Những tin nhắn nửa đêm ---------- */
     chat(v) {
       const s = v.scene;
       s.userData.hemi.intensity = 0.36;

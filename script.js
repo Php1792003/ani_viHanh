@@ -15,6 +15,13 @@ const CONFIG = {
       text: "Cơ duyên bắt đầu từ một chiếc MacBook bỗng dưng “dở chứng”. Anh mang theo đồ nghề qua sửa máy cho em — sửa xong máy rồi, chẳng hiểu sao tim anh lại tự nhiên “lỗi nhịp” luôn từ hôm ấy.",
     },
     {
+      title: "Những buổi đánh cầu lông",
+      emoji: "🏸",
+      scene: "badminton",
+      grad: "linear-gradient(135deg,#0f3d3e,#2b8a6e)",
+      text: "Chiếc MacBook ảnh fix không đến đâu, nhưng cầu lông ảnh cũng không xong luônnnn. Nhưng trái cầu như tỉnh cảm của ảnh gửi gắm cho ẻm vậy đó.",
+    },
+    {
       title: "Những tin nhắn nửa đêm",
       emoji: "💬",
       scene: "chat",
@@ -41,7 +48,7 @@ const CONFIG = {
       emoji: "💖",
       scene: "xmas",
       grad: "linear-gradient(135deg,#5b0e2d,#ffa781)",
-      text: "Đúng đêm Giáng Sinh, tập phim đầu tiên khép lại. Nhưng đây mới chỉ là phần giới thiệu nhân vật thôi — phần hay nhất vẫn còn ở phía trước.",
+      text: "Đúng đêm Giáng Sinh, tập phim đầu tiên khép lại. Nhưng đây mới chỉ là phần giới thiệu nhân vật thôi - phần hay nhất vẫn còn ở phía trước.",
     },
   ],
 
